@@ -13,14 +13,25 @@
 <body class="bg-gray-100">
     <div class="container mx-auto p-4">
         <div class="flex justify-between items-center mb-4">
+            <input type="text" placeholder="Cari Nama/Kode Barang" id="searchInput"
+                class="border border-gray-300 rounded px-3 py-2 w-1/3" onkeyup="filterTable()">
             <h1 class="text-3xl font-bold">Daftar Barang</h1>
             <button id="btnAdd" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Tambah
                 Barang</button>
         </div>
         <table class="min-w-full bg-white shadow-md rounded-lg overflow-hidden">
+            <div class="mb-2">
+                <select class="border border-gray-300 rounded px-3 py-2"
+                    onchange="window.location='/?show=' + this.value">
+                    <option value="5" {{ request('show') == 5 ? 'selected' : '' }}>5</option>
+                    <option value="25" {{ request('show') == 25 ? 'selected' : '' }}>25</option>
+                    <option value="50" {{ request('show') == 50 ? 'selected' : '' }}>50</option>
+                    <option value="100" {{ request('show') == 100 ? 'selected' : '' }}>100</option>
+                </select>
+            </div>
             <thead class="bg-gray-200">
                 <tr>
-                    <th class="py-3 px-6 text-left">ID</th>
+                    <th class="py-3 px-6 text-left">No</th>
                     <th class="py-3 px-6 text-left">Nama Barang</th>
                     <th class="py-3 px-6 text-left">Kode Barang</th>
                     <th class="py-3 px-6 text-left">Harga Barang</th>
@@ -28,9 +39,9 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($barangs as $barang)
+                @foreach ($barangs as $key => $barang)
                     <tr class="border-b">
-                        <td class="py-3 px-6">{{ $barang->id }}</td>
+                        <td class="py-3 px-6">{{ $key + 1 }}</td>
                         <td class="py-3 px-6">{{ $barang->nama_barang }}</td>
                         <td class="py-3 px-6">{{ $barang->kode_barang }}</td>
                         <td class="py-3 px-6">Rp {{ number_format($barang->harga_barang, 2, ',', '.') }}</td>
@@ -44,6 +55,10 @@
                 @endforeach
             </tbody>
         </table>
+        <div class="mt-4">
+
+            {{ $barangs->links() }}
+        </div>
     </div>
 
     <!-- Modal (create / edit) -->
@@ -78,6 +93,19 @@
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
+        function filterTable() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                const nama = row.cells[1].textContent.toLowerCase();
+                const kode = row.cells[2].textContent.toLowerCase();
+                if (nama.includes(input) || kode.includes(input)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
         // Setup CSRF for Axios
         axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
         axios.defaults.headers.common['X-CSRF-TOKEN'] = document.querySelector('meta[name="csrf-token"]').getAttribute(

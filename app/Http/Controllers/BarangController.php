@@ -6,15 +6,12 @@ use Illuminate\Http\Request;
 
 class BarangController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $barangs = \App\Models\Barang::all();
+        $show = $request->input('show', 10);
+        $barangs = \App\Models\Barang::paginate($show);
         return view('welcome', ['barangs' => $barangs]);
     }
-
-    /**
-     * Store a newly created Barang.
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -28,18 +25,11 @@ class BarangController extends Controller
         return response()->json(['status' => 'success', 'message' => 'Barang berhasil dibuat', 'data' => $barang], 201);
     }
 
-    /**
-     * Display the specified resource (JSON for edit form).
-     */
     public function show($id)
     {
         $barang = \App\Models\Barang::findOrFail($id);
         return response()->json($barang);
     }
-
-    /**
-     * Update the specified resource.
-     */
     public function update(Request $request, $id)
     {
         $barang = \App\Models\Barang::findOrFail($id);
@@ -55,9 +45,6 @@ class BarangController extends Controller
         return response()->json(['status' => 'success', 'message' => 'Barang berhasil diupdate', 'data' => $barang]);
     }
 
-    /**
-     * Remove the specified resource.
-     */
     public function destroy($id)
     {
         $barang = \App\Models\Barang::findOrFail($id);
